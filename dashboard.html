@@ -23,9 +23,9 @@ th{font-size:11px;text-transform:uppercase;color:#695f56}tr:last-child td{border
 .empty{padding:42px;color:var(--muted);text-align:center}.scroll{overflow-x:auto}
 @media(max-width:900px){.charts{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.kpis{grid-template-columns:1fr}main{padding:18px 12px}.card{padding:14px}}
 </style><script src="/data/reporting-snapshot.js"></script><script src="/data/layers/klaviyo_flows_summary.js"></script></head><body>
-<header><div class="ey">Jones Soda · Growth Performance</div><h1>Performance command center</h1><p>Meta, Google Ads, and Shopify. Data in the master sheet through October 24, 2026; coverage varies by source. <a href="https://docs.google.com/spreadsheets/d/1GPKaZ4scDC7J2iDlZvIxvrsXdXFXbyr5e_Ci3iYBHn4/edit" target="_blank" rel="noopener">Master Google Sheet</a> · <button type="button" id="loadSheetBtn" style="padding:8px 12px;background:#d95c20;color:white;border:0;border-radius:8px;cursor:pointer">Load latest data</button> <span id="sheetStatus" style="font-size:12px;color:#d5c9bf">Snapshot mode</span></p></header>
+<header><div class="ey">Jones Soda · Growth Performance</div><h1>Performance command center</h1><p>Meta, Google Ads, and Shopify. Google Sheets reporting; coverage varies by source. <a href="https://docs.google.com/spreadsheets/d/1GPKaZ4scDC7J2iDlZvIxvrsXdXFXbyr5e_Ci3iYBHn4/edit" target="_blank" rel="noopener">Master Google Sheet</a> · <button type="button" id="loadSheetBtn" style="padding:8px 12px;background:#d95c20;color:white;border:0;border-radius:8px;cursor:pointer">Load latest data</button> <span id="sheetStatus" style="font-size:12px;color:#d5c9bf">Snapshot mode</span></p></header>
 <main>
-<section class="card"><h2>Performance overview</h2><div class="muted">Six complete months: April–September 2026. October is month-to-date through October 24 where available. Shopify is the sales source of truth. The live sheet refreshes automatically; if it fails, some historical snapshot charts may be older.</div>
+<section class="card"><h2>Performance overview</h2><div class="muted">Coverage begins April 2026 where available. The latest reporting period may be incomplete. Shopify is the sales source of truth. Live data refreshes automatically on page load; saved snapshots may be older.</div>
 <div class="controls">
 <label>Source<select id="source"><option value="Meta">Meta Ads</option><option value="Google">Google Ads</option><option value="Shopify">Shopify sales</option></select></label>
 <label>Product<select id="sku"></select></label>
@@ -36,21 +36,22 @@ th{font-size:11px;text-transform:uppercase;color:#695f56}tr:last-child td{border
 <div class="charts"><section class="card"><h3>Spend and sales value</h3><div id="spendChart"></div></section><section class="card"><h3>Conversion volume</h3><div id="volumeChart"></div></section></div>
 <section class="card" id="campaignDailySection"><h2>Meta campaign performance by day</h2><p class="muted">Daily Meta-reported campaign results. Use the date selector to compare spend, purchases, CPA, attributed revenue and ROAS across campaigns. This is campaign-level data, separate from Shopify sales.</p><div class="controls"><label>Reporting day<select id="campaignDailyDate"></select></label></div><div id="campaignDailySummary" class="muted"></div><div class="scroll"><table id="campaignDailyTable"></table></div></section>
 <section class="card"><h2 id="tableHeading">Performance by period</h2><div class="scroll"><table id="table"></table></div></section>
-<div class="muted">Attribution warning: Meta platform-attributed purchases and Google conversion actions are separate from actual Shopify sales. Never add these conversion totals together. Google CPA is cost per reported conversion until purchase-only conversion actions are verified. Source: historical exported datasets, not a live API feed.</div>
+<div class="muted">Attribution warning: Meta platform-attributed purchases and Google conversion actions are separate from actual Shopify sales. Never add these conversion totals together. Google CPA is cost per reported conversion until purchase-only conversion actions are verified. Source: Google Sheets when synced; otherwise saved historical exports. Check the sync status above.</div>
 
 <section class="card" id="demographics"><h2>Meta demographic performance</h2><p class="muted">Age and gender are separate views. Unknown values are excluded from comparisons. Attribution is Meta-reported.</p>
-<div class="controls"><label>Demographic<select id="demoDimension"><option value="age">Age</option><option value="gender">Gender</option></select></label><label>Reporting period<select id="demoPeriod"><option value="week">Week over week</option><option value="month">Month over month</option></select></label><label>Measure<select id="demoMetric"><option value="cpa">CPA</option><option value="roas">ROAS</option><option value="spend">Spend</option><option value="purchases">Purchases</option><option value="value">Attributed value</option></select></label><label>Period ending<select id="demoDate"></select></label><label>Trend segment<select id="demoSegment"></select></label><label>Campaign<select id="demoCampaign"><option value="all">All campaigns</option></select></label></div>
+<div class="controls"><label>Demographic<select id="demoDimension"><option value="age">Age</option><option value="gender">Gender</option></select></label><label>Reporting period<select id="demoPeriod"><option value="week">Week over week</option><option value="month">Month over month</option></select></label><label>Measure<select id="demoMetric"><option value="cpa">CPA</option><option value="roas">ROAS</option><option value="spend">Spend</option><option value="purchases">Purchases</option><option value="value">Attributed value</option></select></label><label>Period starting<select id="demoDate"></select></label><label>Trend segment<select id="demoSegment"></select></label><label>Campaign<select id="demoCampaign"><option value="all">All campaigns</option></select></label></div>
 <div id="demoStatus" class="muted"></div><div id="demoCards" class="kpis"></div><h3>Demographic trend</h3><div id="demoTrend"></div><div class="scroll"><table id="demoTable"></table></div></section>
-<section class="card" id="lifecycle"><h2>Klaviyo lifecycle performance</h2><p class="muted">Manual campaigns and automated flows are separate. No manual campaigns were sent October 23–24. Automated flow daily/message-level data for those dates is pending export, so lifecycle charts should not be interpreted as complete through October 24. Attributed revenue is not additional Shopify revenue.</p>
+<section class="card" id="lifecycle"><h2>Klaviyo lifecycle performance</h2><p class="muted">Manual campaigns and automated flows are separate. Campaigns are grouped by send date; automated flows use weekly or monthly reporting totals. Recent attribution may change. Attributed revenue is not additional Shopify revenue.</p>
 <div class="controls"><label>Type<select id="lifeType"><option value="campaign">Manual campaigns</option><option value="flow">Automated flows</option></select></label><label>Period<select id="lifePeriod"><option value="week">Week over week</option><option value="month">Month over month</option></select></label><label>Metric<select id="lifeMetric"><option value="value">Attributed revenue</option><option value="orders">Attributed orders</option><option value="delivered">Recipients / delivered</option><option value="clicks">Unique clicks</option></select></label></div><div class="kpis" id="lifeKpis"></div><div id="lifeChart"></div><h3 style="margin-top:20px">Highest-revenue campaigns / flows</h3><div class="scroll"><table id="lifeTable"></table></div></section>
 <section class="card" id="subscriberSection"><h2>Klaviyo email subscriber growth</h2><p class="muted">New subscribers, exclusions and net additions; June–July includes a significant Shopify integration/import event, which should not be called organic acquisition.</p>
 <div class="controls"><label>Period<select id="subscriberPeriod"><option value="week">Week over week</option><option value="month">Month over month</option></select></label><label>Metric<select id="subscriberMetric"><option value="net">Net additions</option><option value="new">New subscribers</option><option value="lost">Exclusions</option></select></label></div><div id="subscriberChart"></div><div class="scroll"><table id="subscriberTable"></table></div></section>
 <section class="card" id="shopifyFunnel"><h2>Conversion funnel by source</h2><p class="muted">Meta: ad-platform attributed events. All website: Shopify session-based progression across all channels. These counts use different attribution and cannot be subtracted to calculate “Other platforms”.</p>
-<div class="controls"><label>Source<select id="funnelSource"><option value="shopify">All website (Shopify)</option><option value="meta_ref">Facebook/Instagram referrals (Shopify)</option><option value="other_ref">All other referrals (Shopify)</option><option value="meta">Meta Ads (attributed events)</option></select></label><label>Period<select id="funnelPeriod"><option value="day">Day over day</option><option value="week" selected>Week over week</option><option value="month">Month over month</option></select></label><label>Period ending<select id="funnelDate"></select></label></div>
+<div class="controls"><label>Source<select id="funnelSource"><option value="shopify">All website (Shopify)</option><option value="meta_ref">Facebook/Instagram referrals (Shopify)</option><option value="other_ref">All other referrals (Shopify)</option><option value="meta">Meta Ads (attributed events)</option></select></label><label>Period<select id="funnelPeriod"><option value="day">Day over day</option><option value="week" selected>Week over week</option><option value="month">Month over month</option></select></label><label>Period starting<select id="funnelDate"></select></label></div>
 <p id="funnelNotice" class="muted"></p><div id="funnelKpis" class="kpis"></div><h3>Stage progression and conversion rates</h3><div id="funnelStageRates"></div><h3>Channel-level conversion counts</h3><div class="scroll"><table id="funnelTable"></table></div><h3>Conversion rate trends by funnel stage</h3><p class="muted">Select the stage to plot its percentage by reporting period. The vertical axis is percentage (%), not a number of orders.</p><div class="controls"><label>Funnel step<select id="funnelRateMetric"></select></label></div><div id="funnelGraph"></div><p class="muted">Facebook/Instagram referrals can include organic and paid traffic; they do not isolate paid Meta Ads. Other referrals can include unclassified Meta traffic.</p></section>
 </main>
 <script>
 let rows=[];
+ let liveLoaded=false, campaignLayerLive=false;
 const $=id=>document.getElementById(id);
 const fmt=(n,d=0)=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
 const dollar=(v,d=0)=>'$'+fmt(v,d);
@@ -63,7 +64,7 @@ function records(){
   const product=source==='Shopify'?r[3]:r[4];
   if(sku!=='All products'&&product!==sku)continue;
   const date=r[2],start=period==='week'&&date<'2026-04-01'?'2026-04-01':date;
-  if(period==='month' && (date<'2026-04'||date>'2026-10'))continue;
+  if(period==='month' && date<'2026-04')continue;
   if(!grp.has(date))grp.set(date,{date,spend:0,volume:0,value:0,impressions:0,clicks:0});
   const v=grp.get(date);
   if(source==='Shopify'){v.volume+=Number(r[4])||0;v.value+=Number(r[6]??r[5])||0}
@@ -89,22 +90,23 @@ function refreshSKU(){
  const options=[...new Set(rows.filter(r=>r[0]===(source==='Shopify'?'Shopify':'Paid')&&(source==='Shopify'||r[3]===source)).map(r=>source==='Shopify'?r[3]:r[4]))].filter(Boolean).sort();
  $('sku').innerHTML=['All products',...options].map(x=>'<option>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('');
  $('sku').value=options.includes(old)?old:'All products';
- $('metric').innerHTML=(source==='Shopify'?[['value','Net sales'],['volume','Net units']]:[['cpa',source==='Google'?'Cost / conversion':'CPA'],['spend','Spend'],['roas','Attributed ROAS'],['volume',source==='Google'?'Conversions':'Purchases'],['value','Attributed conversion value'],['ctr','CTR']]).map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('');
+ $('metric').innerHTML=(source==='Shopify'?[['value','Net sales'],['volume','Reported volume']]:[['cpa',source==='Google'?'Cost / conversion':'CPA'],['spend','Spend'],['roas','Attributed ROAS'],['volume',source==='Google'?'Conversions':'Purchases'],['value','Attributed conversion value'],['ctr','CTR']]).map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('');
 }
 function render(){
  const src=$('source').value,data=records(),key=$('metric').value,period=$('period').value;
  $('status').style.display=data.length?'none':'block';$('status').textContent='No measured data for this selection.';
  if(!data.length){$('kpis').innerHTML='';$('definition').textContent='';['chart','spendChart','volumeChart','table'].forEach(id=>$(id).innerHTML='');return}
  const last=data[data.length-1],field=src==='Shopify'?'Net sales':'Attributed value';
- const items=src==='Shopify'?[['Net sales',dollar(last.value)],['Orders (where reported)',last.date>='2026-10'?'Not available':fmt(last.volume)]]:[['Spend',dollar(last.spend)],['Conversions',fmt(last.volume)],['Cost / conversion',label(value(last,'cpa'),'cpa')],[field,dollar(last.value)],['ROAS',label(value(last,'roas'),'roas')]];
+ const currentMonth=new Date().toISOString().slice(0,7);
+ const items=src==='Shopify'?[['Net sales',dollar(last.value)],['Reported volume',liveLoaded?fmt(last.volume):last.date>='2026-10'?'Not available':fmt(last.volume)]]:[['Spend',dollar(last.spend)],['Conversions',fmt(last.volume)],['Cost / conversion',label(value(last,'cpa'),'cpa')],[field,dollar(last.value)],['ROAS',label(value(last,'roas'),'roas')]];
  $('kpis').innerHTML=items.map(([a,b])=>'<div class="kpi"><span>'+a+'</span><b>'+b+'</b></div>').join('');
  $('heading').textContent=$('metric').selectedOptions[0].text+' | '+(period==='day'?'DoD':period==='week'?'WoW':'MoM');
  $('tableHeading').textContent=(period==='day'?'Daily':period==='week'?'Weekly':'Monthly')+' performance';
  graph('chart',data,key);graph('spendChart',data,src==='Shopify'?'value':'spend');graph('volumeChart',data,'volume');
- $('definition').textContent='Period end: '+last.date+(last.date.startsWith('2026-10')?' · October 2026 is partial':'')+'. Values calculated from the uploaded historical exports.';
- const headers=src==='Shopify'?['Period','Net sales','Orders (where reported)']:['Period','Spend','Conversions','Cost / conversion','Attributed value','ROAS','CTR'];
+ $('definition').textContent='Period end: '+last.date+(last.date.startsWith(currentMonth)?' · current month is incomplete':'')+(liveLoaded?'. Source: Google Sheets.':'. Source: saved historical exports; coverage may be stale.');
+ const headers=src==='Shopify'?['Period','Net sales','Reported volume']:['Period','Spend','Conversions','Cost / conversion','Attributed value','ROAS','CTR'];
  const cols=src==='Shopify'?['value','volume']:['spend','volume','cpa','value','roas','ctr'];
- $('table').innerHTML='<thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+data.slice().reverse().map(r=>'<tr><td>'+r.date+(period==='month'&&r.date==='2026-10'?' (MTD)':'')+'</td>'+cols.map(c=>'<td>'+(src==='Shopify'&&c==='volume'&&r.date>='2026-10'?'—':label(value(r,c),c))+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ $('table').innerHTML='<thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+data.slice().reverse().map(r=>'<tr><td>'+r.date+(period==='month'&&r.date===currentMonth?' (MTD)':'')+'</td>'+cols.map(c=>'<td>'+(src==='Shopify'&&c==='volume'&&!liveLoaded&&r.date>='2026-10'?'—':label(value(r,c),c))+'</td>').join('')+'</tr>').join('')+'</tbody>';
 }
 $('source').addEventListener('change',()=>{refreshSKU();render()});
 $('sku').addEventListener('change',render);$('period').addEventListener('change',render);$('metric').addEventListener('change',render);
@@ -112,13 +114,13 @@ const snapshotReady=(async()=>{try{rows=await unpack(window.JONES_DATA_GZIP);ref
 
 
 // Wait for the historical snapshot before layering the last ten days, preventing async overwrites.
-snapshotReady.then(async()=>{try{const r=await fetch('/data/daily-last10.json',{cache:'no-store'});if(!r.ok)throw Error('Daily data unavailable');const daily=await r.json();rows=[...rows.filter(r=>r[1]!=='day'),...daily];refreshSKU();render()}catch(e){console.warn('Daily reporting data:',e)}});
+snapshotReady.then(async()=>{try{const r=await fetch('/data/daily-last10.json',{cache:'no-store'});if(!r.ok)throw Error('Daily data unavailable');const daily=await r.json();if(!liveLoaded){rows=[...rows.filter(r=>r[1]!=='day'),...daily];refreshSKU();render()}}catch(e){console.warn('Daily reporting data:',e)}});
 let campaignDailyRecords=[];
-function renderCampaignDaily(){
+function renderCampaignDaily(keep=true){
  const el=$('campaignDailyDate');
  if(!el)return;
  const dates=[...new Set(campaignDailyRecords.map(r=>r.date))].sort().reverse();
- selectOptions('campaignDailyDate',dates,true);
+ selectOptions('campaignDailyDate',dates,keep!==false);
  const day=el.value;
  const selected=campaignDailyRecords.filter(r=>r.date===day).sort((a,b)=>b.spend-a.spend);
  const total=(key)=>selected.reduce((sum,r)=>sum+(Number(r[key])||0),0);
@@ -136,11 +138,11 @@ function escLayer(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 function makeTable(id,columns,records){$(id).innerHTML='<thead><tr>'+columns.map(c=>'<th>'+escLayer(c[0])+'</th>').join('')+'</tr></thead><tbody>'+records.map(r=>'<tr>'+columns.map(([h,key,format])=>'<td>'+escLayer(format?format(r[key]):r[key])+'</td>').join('')+'</tr>').join('')+'</tbody>'}
 const dollars=x=>dollar(x,2),rate=x=>Number.isFinite(x)?fmt(x,2)+'%':'—',number=x=>fmt(x,0);
 function barList(id,rows,key,format){if(!rows.length){$(id).innerHTML='<div class="empty">No available data</div>';return}let max=Math.max(...rows.map(r=>Math.max(0,r[key])),1);$(id).innerHTML=rows.map(r=>'<div style="display:grid;grid-template-columns:minmax(110px,220px) 1fr 100px;gap:12px;align-items:center;margin:12px 0"><span>'+escLayer(r.name)+'</span><div style="background:#e9ddd0;border-radius:6px;height:18px"><div style="background:#d95c20;border-radius:6px;width:'+Math.max(0,r[key]/max*100)+'%;height:18px"></div></div><strong style="text-align:right">'+escLayer(format(r[key]))+'</strong></div>').join('')}
-function dimensionRows(){
+function dimensionRows(keep=true){
  const dim=$('demoDimension').value,period=$('demoPeriod').value,campaign=$('demoCampaign').value,metric=$('demoMetric').value;
  const input=L[dim].filter(r=>campaign==='all'||r['Campaign name']===campaign);
  const dates=[...new Set(input.map(r=>periodKey(r['Reporting starts'],period)).filter(Boolean))].sort();
- selectOptions('demoDate',dates.reverse(),true);const chosen=$('demoDate').value;
+ selectOptions('demoDate',dates.reverse(),keep!==false);const chosen=$('demoDate').value;
  const map=new Map();
  for(const r of input){if(periodKey(r['Reporting starts'],period)!==chosen)continue;const segment=r[dim==='age'?'Age':'Gender'];if(!segment||/unknown/i.test(segment))continue;
   if(!map.has(segment))map.set(segment,{name:segment,spend:0,purchases:0,value:0});
@@ -163,7 +165,7 @@ function setupDemographic(){const campaigns=[...new Set([...L.age,...L.gender].m
 function lifeRollup(){
  const type=$('lifeType').value,period=$('lifePeriod').value,key=$('lifeMetric').value;
  let m=new Map(),byName=new Map();
- if(type==='campaign')for(const r of L.campaign){const date=String(r['Message send date time']).slice(0,10),d=periodKey(date,period);if(!d||date<'2026-04-01'||date>'2026-10-14')continue;const v={value:n(r['Conversion value']),orders:n(r['Count of unique conversions']),delivered:n(r['Total recipients']),clicks:n(r['Unique clicks'])};merge(m,d,v);merge(byName,r['Campaign name']||'Other campaign',v)}
+ if(type==='campaign')for(const r of L.campaign){const date=String(r['Message send date time']).slice(0,10),d=periodKey(date,period);if(!d||date<'2026-04-01')continue;const v={value:n(r['Conversion value']),orders:n(r['Count of unique conversions']),delivered:n(r['Total recipients']),clicks:n(r['Unique clicks'])};merge(m,d,v);merge(byName,r['Campaign name']||'Other campaign',v)}
  else for(const r of L.flow){if(r[0]===period)merge(m,r[1],{value:r[2],orders:r[3],delivered:r[4],clicks:r[5]});if(r[0]==='flow')merge(byName,r[1],{value:r[2],orders:r[3],delivered:r[4],clicks:r[5]})}
  const data=[...m].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,v])=>({...v,name}));
  graph('lifeChart',data.map(r=>({...r,date:r.name,volume:r.orders})),key==='orders'?'volume':key);
@@ -178,19 +180,38 @@ function subscribersView(){const period=$('subscriberPeriod').value,metric=$('su
  makeTable('subscriberTable',[['Period','date'],['New subscribers','new',number],['Exclusions','lost',number],['Net additions','net',number]],data.slice().reverse())}
 let metaFunnelRows=[];
 let referrerFunnelRows=[];
-function funnelView(){
+function uniqueShopifyFunnelRows(input){
+ const seen=new Set();
+ return input.filter(r=>{
+ const key=JSON.stringify([String(r.Day).slice(0,10),n(r.Sessions),n(r['Sessions with cart additions']),n(r['Sessions that reached checkout']),n(r['Sessions that completed checkout'])]);
+ if(seen.has(key))return false;seen.add(key);return true;
+ });
+}
+function buildMetaFunnel(input){
+ const fields=['impressions','clicks','lpv','atc','checkouts','purchases'];
+ if(!input.length||!input.every(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&fields.every(k=>r[k]!==null&&r[k]!==undefined&&r[k]!==''&&Number.isFinite(Number(r[k])))))return [];
+ const groups=new Map();
+ for(const r of input)for(const period of ['day','week','month']){
+ const date=period==='day'?r.date:periodKey(r.date,period);if(!date)continue;
+ const key=period+'|'+date;
+ if(!groups.has(key))groups.set(key,{period,date,impressions:0,clicks:0,lpv:0,atc:0,checkout:0,purchases:0});
+ const v=groups.get(key);for(const k of ['impressions','clicks','lpv','atc','purchases'])v[k]+=n(r[k]);v.checkout+=n(r.checkouts);
+ }
+ return [...groups.values()];
+}
+function funnelView(keep=true){
  const period=$('funnelPeriod').value,source=$('funnelSource').value,grouped=new Map();
  if(source==='meta_ref'||source==='other_ref'){
   for(const r of referrerFunnelRows){if(r.period!==period||r.channel!==(source==='meta_ref'?'M':'O'))continue;grouped.set(r.date,{date:r.date,sessions:r.sessions,cart:r.cart,checkout:r.checkout,completed:r.completed})}
  }else if(source==='meta'){
   for(const r of metaFunnelRows){if(r.period!==period)continue;grouped.set(r.date,{date:r.date,sessions:n(r.clicks),impressions:n(r.impressions),lpv:n(r.lpv),cart:n(r.atc),checkout:n(r.checkout),completed:n(r.purchases)})}
- }else for(const r of L.funnel){
+ }else for(const r of uniqueShopifyFunnelRows(L.funnel)){
   const date=String(r.Day).slice(0,10);if(!date||date<'2026-04-01')continue;
   const k=period==='day'?date:periodKey(date,period);
   if(!grouped.has(k))grouped.set(k,{date:k,sessions:0,cart:0,checkout:0,completed:0});
   const v=grouped.get(k);v.sessions+=n(r.Sessions);v.cart+=n(r['Sessions with cart additions']);v.checkout+=n(r['Sessions that reached checkout']);v.completed+=n(r['Sessions that completed checkout']);
  }
- const dates=[...grouped.keys()].sort().reverse();selectOptions('funnelDate',dates,true);
+ const dates=[...grouped.keys()].sort().reverse();selectOptions('funnelDate',dates,keep!==false);
  const selected=grouped.get($('funnelDate').value);
  if(!selected){$('funnelKpis').innerHTML='';$('funnelStageRates').innerHTML='<div class="notice">No funnel data for this selection. Check the reporting layer status below.</div>';$('funnelNotice').textContent='Data coverage is unavailable for the selected source and period.';$('funnelGraph').innerHTML='';$('funnelTable').innerHTML='';return;}
  const rate=(num,den)=>den>0?num/den*100:null;
@@ -227,8 +248,8 @@ function funnelView(){
  host.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+escLayer(choices.find(x=>x[0]===metric)?.[1]||metric)+' conversion rate in percent">'+lines+'<polyline fill="none" stroke="#d95c20" stroke-width="3" points="'+timeseries.map((x,i)=>px(i)+','+py(x.rate)).join(' ')+'"/>'+dots+labels+'</svg>';
 }
 async function loadLayers(){const inputs=[['age','/data/layers/meta_age.csv'],['gender','/data/layers/meta_gender.csv'],['campaign','/data/layers/klaviyo_campaigns.csv'],['funnel','/data/layers/shopify_funnel_daily.csv']];try{
- const data=await Promise.all(inputs.map(async ([key,url])=>{const r=await fetch(url);if(!r.ok)throw Error(url+': HTTP '+r.status);return[key,parseCSV(await r.text())]}));for(const [k,v] of data)L[k]=v;
- const lists=await Promise.all(['apr_jun','jun_jul','aug_oct'].map(async range=>{const r=await fetch('/data/layers/subscribers_'+range+'.csv');if(!r.ok)throw Error('Subscriber source unavailable');return parseCSV(await r.text())}));L.subscribers=lists.flat();L.flow=window.JONES_FLOW_SUMMARY||[];
+ const data=await Promise.all(inputs.map(async ([key,url])=>{const r=await fetch(url);if(!r.ok)throw Error(url+': HTTP '+r.status);return[key,parseCSV(await r.text())]}));if(!liveLoaded)for(const [k,v] of data)L[k]=v;
+ const lists=await Promise.all(['apr_jun','jun_jul','aug_oct'].map(async range=>{const r=await fetch('/data/layers/subscribers_'+range+'.csv');if(!r.ok)throw Error('Subscriber source unavailable');return parseCSV(await r.text())}));if(!liveLoaded){L.subscribers=lists.flat();L.flow=window.JONES_FLOW_SUMMARY||[];}
  setupDemographic();['lifeType','lifePeriod','lifeMetric'].forEach(id=>$(id).addEventListener('change',lifeRollup));lifeRollup();
  ['subscriberPeriod','subscriberMetric'].forEach(id=>$(id).addEventListener('change',subscribersView));subscribersView();
  ['funnelPeriod','funnelDate','funnelSource','funnelRateMetric'].forEach(id=>$(id).addEventListener('change',()=>{try{funnelView()}catch(e){showFunnelError(e)}}));funnelView();
@@ -241,39 +262,39 @@ async function ensureShopifyFunnel(){
   const r=await fetch('/data/layers/shopify_funnel_daily.csv',{cache:'no-store'});
   if(!r.ok)throw Error('Shopify funnel source HTTP '+r.status);
   const result=parseCSV(await r.text());
-  if(result.length){L.funnel=result;funnelView()}else throw Error('Shopify funnel CSV contains no rows');
+  if(result.length){if(!liveLoaded){L.funnel=result;funnelView()}}else throw Error('Shopify funnel CSV contains no rows');
  }catch(e){showFunnelError(e)}
 }
 ensureShopifyFunnel();
-fetch('/data/shopify-referrer-week-month.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Fallback referrer funnel unavailable');return r.json()}).then(a=>{if(!referrerFunnelRows.length){referrerFunnelRows=a.map(x=>({period:x[0]==='w'?'week':'month',date:x[1],channel:x[2],sessions:x[3],cart:x[4],checkout:x[5],completed:x[6]}));funnelView()}}).catch(e=>console.warn('Fallback referrer funnel',e));
-fetch('/data/meta-funnel.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Meta funnel unavailable');return r.json()}).then(a=>{metaFunnelRows=a;try{funnelView()}catch(e){showFunnelError(e)}}).catch(e=>showFunnelError(e));
+fetch('/data/shopify-referrer-week-month.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Fallback referrer funnel unavailable');return r.json()}).then(a=>{if(!liveLoaded&&!referrerFunnelRows.length){referrerFunnelRows=a.map(x=>({period:x[0]==='w'?'week':'month',date:x[1],channel:x[2],sessions:x[3],cart:x[4],checkout:x[5],completed:x[6]}));funnelView()}}).catch(e=>console.warn('Fallback referrer funnel',e));
+fetch('/data/meta-funnel.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Meta funnel unavailable');return r.json()}).then(a=>{if(liveLoaded)return;metaFunnelRows=a;try{funnelView()}catch(e){showFunnelError(e)}}).catch(e=>showFunnelError(e));
 
 async function refreshFromGoogleSheets(){
  const btn=$('loadSheetBtn'),status=$('sheetStatus');btn.disabled=true;status.textContent='Connecting to Google Sheets…';
  try{
-  const r=await fetch('/api/sheets-data',{cache:'no-store',credentials:'same-origin'});
+  const firstLive=!liveLoaded;
+   const r=await fetch('/api/sheets-data',{cache:'no-store',credentials:'same-origin'});
   const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Unable to read Google Sheets');
   if(!Array.isArray(j.rows)||!j.rows.length)throw Error('No reporting data returned');
   // Apps Script returns [channel, period, date, SKU, spend, conversions, value, impressions, clicks].
   // Convert to the historical dashboard's existing 10-field structure before rendering.
   const normalized=j.rows.map(r=>Array.isArray(r)&&r.length===9?
-    [r[0]==='Shopify'?'Shopify':'Paid',r[1],r[2],r[0]==='Meta'?'Meta':r[0]==='Google'?'Google':'Shopify',r[3],Number(r[4])||0,Number(r[5])||0,Number(r[6])||0,Number(r[7])||0,Number(r[8])||0]:r);
+    (r[0]==='Shopify'?['Shopify',r[1],r[2],r[3],n(r[5]),0,n(r[6]),0,0,0]:['Paid',r[1],r[2],r[0],r[3],n(r[4]),n(r[5]),n(r[6]),n(r[7]),n(r[8])]):r);
   const valid=normalized.filter(r=>Array.isArray(r)&&r.length>=10&&['Paid','Shopify'].includes(r[0]));
   if(!valid.length)throw Error('Unrecognized live data structure');
-  const existingDaily=rows.filter(r=>r[1]==='day');
-  rows=[...valid,...existingDaily.filter(r=>!valid.some(v=>v[1]==='day'&&v[2]===r[2]&&v[3]===r[3]&&v[4]===r[4]))];
-  refreshSKU();render();
+  rows=valid;liveLoaded=true;
+   refreshSKU();render();
   if(j.layers){
-   if(Array.isArray(j.layers.campaignsDaily)){campaignDailyRecords=j.layers.campaignsDaily;renderCampaignDaily()}
+   campaignDailyRecords=Array.isArray(j.layers.campaignsDaily)?j.layers.campaignsDaily:[];metaFunnelRows=buildMetaFunnel(campaignDailyRecords);campaignLayerLive=metaFunnelRows.length>0;renderCampaignDaily(!firstLive);
    ['age','gender','campaign','funnel','subscribers','flow'].forEach(k=>{if(Array.isArray(j.layers[k]))L[k]=j.layers[k]});
    if(Array.isArray(j.layers.referrers) && j.layers.referrers.length){
      referrerFunnelRows=j.layers.referrers.map(r=>({period:r.period,date:r.date,channel:r.channel==='Facebook/Instagram'?'M':'O',sessions:Number(r.sessions)||0,cart:Number(r.cart)||0,checkout:Number(r.checkout)||0,completed:Number(r.completed)||0}));
    }
    selectOptions('demoCampaign',['all',...[...new Set([...L.age,...L.gender].map(x=>x['Campaign name']).filter(Boolean))].sort()]);
-   dimensionRows();lifeRollup();subscribersView();funnelView();
+   dimensionRows(!firstLive);lifeRollup();subscribersView();funnelView(!firstLive);
   }
-  status.textContent='Google Sheets synced · '+new Date(j.updatedAt).toLocaleString();
- }catch(e){status.textContent='Live sync unavailable: '+e.message+' · using saved snapshot'}
+  status.textContent='Google Sheets synced · '+new Date(j.updatedAt).toLocaleString()+(!campaignLayerLive?' · Meta campaign/funnel layer incomplete or unavailable':'');
+ }catch(e){status.textContent='Live sync unavailable: '+e.message+(liveLoaded?' · showing previously synced data':' · showing saved historical snapshot')}
  finally{btn.disabled=false}
 }
 $('loadSheetBtn').addEventListener('click',()=>refreshFromGoogleSheets());
