@@ -33,7 +33,7 @@ th{font-size:11px;text-transform:uppercase;color:#695f56}tr:last-child td{border
 <label>Metric<select id="metric"></select></label>
 </div><div id="status" class="notice">Loading reporting data…</div><div id="kpis" class="kpis"></div></section>
 <section class="card"><h2 id="heading">Performance trend</h2><div id="chart" class="chart"></div><div id="definition" class="muted"></div></section>
-<div class="charts"><section class="card"><h3>Spend and sales value</h3><div id="spendChart"></div></section><section class="card"><h3>Conversion volume</h3><div id="volumeChart"></div></section></div>
+<div class="charts"><section class="card"><h3>Spend and sales value</h3><div id="spendChart"></div></section><section class="card"><h3 id="volumeHeading">Conversion volume</h3><div id="volumeChart"></div></section></div>
 <section class="card" id="campaignDailySection"><h2>Meta campaign performance by day</h2><p class="muted">Daily Meta-reported campaign results. Use the date selector to compare spend, purchases, CPA, attributed revenue and ROAS across campaigns. This is campaign-level data, separate from Shopify sales.</p><div class="controls"><label>Reporting day<select id="campaignDailyDate"></select></label></div><div id="campaignDailySummary" class="muted"></div><div class="scroll"><table id="campaignDailyTable"></table></div></section>
 <section class="card"><h2 id="tableHeading">Performance by period</h2><div class="scroll"><table id="table"></table></div></section>
 <div class="muted">Attribution warning: Meta platform-attributed purchases and Google conversion actions are separate from actual Shopify sales. Never add these conversion totals together. Google CPA is cost per reported conversion until purchase-only conversion actions are verified. Source: Google Sheets when synced; otherwise saved historical exports. Check the sync status above.</div>
@@ -42,7 +42,7 @@ th{font-size:11px;text-transform:uppercase;color:#695f56}tr:last-child td{border
 <div class="controls"><label>Demographic<select id="demoDimension"><option value="age">Age</option><option value="gender">Gender</option></select></label><label>Reporting period<select id="demoPeriod"><option value="week">Week over week</option><option value="month">Month over month</option></select></label><label>Measure<select id="demoMetric"><option value="cpa">CPA</option><option value="roas">ROAS</option><option value="spend">Spend</option><option value="purchases">Purchases</option><option value="value">Attributed value</option></select></label><label>Period starting<select id="demoDate"></select></label><label>Trend segment<select id="demoSegment"></select></label><label>Campaign<select id="demoCampaign"><option value="all">All campaigns</option></select></label></div>
 <div id="demoStatus" class="muted"></div><div id="demoCards" class="kpis"></div><h3>Demographic trend</h3><div id="demoTrend"></div><div class="scroll"><table id="demoTable"></table></div></section>
 <section class="card" id="lifecycle"><h2>Klaviyo lifecycle performance</h2><p class="muted">Manual campaigns and automated flows are separate. Campaigns are grouped by send date; automated flows use weekly or monthly reporting totals. Recent attribution may change. Attributed revenue is not additional Shopify revenue.</p>
-<div class="controls"><label>Type<select id="lifeType"><option value="campaign">Manual campaigns</option><option value="flow">Automated flows</option></select></label><label>Period<select id="lifePeriod"><option value="week">Week over week</option><option value="month">Month over month</option></select></label><label>Metric<select id="lifeMetric"><option value="value">Attributed revenue</option><option value="orders">Attributed orders</option><option value="delivered">Recipients / delivered</option><option value="clicks">Unique clicks</option></select></label></div><div class="kpis" id="lifeKpis"></div><div id="lifeChart"></div><h3 style="margin-top:20px">Highest-revenue campaigns / flows</h3><div class="scroll"><table id="lifeTable"></table></div></section>
+<div class="controls"><label>Type<select id="lifeType"><option value="campaign">Manual campaigns</option><option value="flow">Automated flows</option></select></label><label>Period<select id="lifePeriod"><option value="week">Week over week</option><option value="month">Month over month</option></select></label><label>Metric<select id="lifeMetric"><option value="value">Attributed revenue</option><option value="orders">Attributed orders</option><option value="delivered">Recipients / delivered</option><option value="clicks">Unique clicks</option></select></label></div><div class="kpis" id="lifeKpis"></div><div id="lifeChart"></div><h3 id="lifeTableHeading" style="margin-top:20px">Campaigns / flows ranked by attributed revenue</h3><div class="scroll" style="max-height:520px;overflow:auto"><table id="lifeTable"></table></div></section>
 <section class="card" id="subscriberSection"><h2>Klaviyo email subscriber growth</h2><p class="muted">New subscribers, exclusions and net additions; June–July includes a significant Shopify integration/import event, which should not be called organic acquisition.</p>
 <div class="controls"><label>Period<select id="subscriberPeriod"><option value="week">Week over week</option><option value="month">Month over month</option></select></label><label>Metric<select id="subscriberMetric"><option value="net">Net additions</option><option value="new">New subscribers</option><option value="lost">Exclusions</option></select></label></div><div id="subscriberChart"></div><div class="scroll"><table id="subscriberTable"></table></div></section>
 <section class="card" id="shopifyFunnel"><h2>Conversion funnel by source</h2><p class="muted">Meta: ad-platform attributed events. All website: Shopify session-based progression across all channels. These counts use different attribution and cannot be subtracted to calculate “Other platforms”.</p>
@@ -90,7 +90,7 @@ function refreshSKU(){
  const options=[...new Set(rows.filter(r=>r[0]===(source==='Shopify'?'Shopify':'Paid')&&(source==='Shopify'||r[3]===source)).map(r=>source==='Shopify'?r[3]:r[4]))].filter(Boolean).sort();
  $('sku').innerHTML=['All products',...options].map(x=>'<option>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('');
  $('sku').value=options.includes(old)?old:'All products';
- $('metric').innerHTML=(source==='Shopify'?[['value','Net sales'],['volume','Reported volume']]:[['cpa',source==='Google'?'Cost / conversion':'CPA'],['spend','Spend'],['roas','Attributed ROAS'],['volume',source==='Google'?'Conversions':'Purchases'],['value','Attributed conversion value'],['ctr','CTR']]).map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('');
+ $('metric').innerHTML=(source==='Shopify'?[['value','Net sales']]:[['cpa',source==='Google'?'Cost / conversion':'CPA'],['spend','Spend'],['roas','Attributed ROAS'],['volume',source==='Google'?'Conversions':'Purchases'],['value','Attributed conversion value'],['ctr','CTR']]).map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('');
 }
 function render(){
  const src=$('source').value,data=records(),key=$('metric').value,period=$('period').value;
@@ -98,14 +98,14 @@ function render(){
  if(!data.length){$('kpis').innerHTML='';$('definition').textContent='';['chart','spendChart','volumeChart','table'].forEach(id=>$(id).innerHTML='');return}
  const last=data[data.length-1],field=src==='Shopify'?'Net sales':'Attributed value';
  const currentMonth=new Date().toISOString().slice(0,7);
- const items=src==='Shopify'?[['Net sales',dollar(last.value)],['Reported volume',liveLoaded?fmt(last.volume):last.date>='2026-10'?'Not available':fmt(last.volume)]]:[['Spend',dollar(last.spend)],['Conversions',fmt(last.volume)],['Cost / conversion',label(value(last,'cpa'),'cpa')],[field,dollar(last.value)],['ROAS',label(value(last,'roas'),'roas')]];
+ const items=src==='Shopify'?[['Net sales',dollar(last.value)]]:[['Spend',dollar(last.spend)],['Conversions',fmt(last.volume)],['Cost / conversion',label(value(last,'cpa'),'cpa')],[field,dollar(last.value)],['ROAS',label(value(last,'roas'),'roas')]];
  $('kpis').innerHTML=items.map(([a,b])=>'<div class="kpi"><span>'+a+'</span><b>'+b+'</b></div>').join('');
  $('heading').textContent=$('metric').selectedOptions[0].text+' | '+(period==='day'?'DoD':period==='week'?'WoW':'MoM');
  $('tableHeading').textContent=(period==='day'?'Daily':period==='week'?'Weekly':'Monthly')+' performance';
- graph('chart',data,key);graph('spendChart',data,src==='Shopify'?'value':'spend');graph('volumeChart',data,'volume');
+ graph('chart',data,key);graph('spendChart',data,src==='Shopify'?'value':'spend');$('volumeHeading').textContent=src==='Shopify'?'Shopify order count':'Conversion volume';if(src==='Shopify'){$('volumeChart').innerHTML='<div class="empty">Store order counts are not available in the sales dataset. Product-level counts may include multiple products per order and historical units; use the Shopify funnel for completed checkout sessions (a separate metric).</div>'}else graph('volumeChart',data,'volume');
  $('definition').textContent='Period end: '+last.date+(last.date.startsWith(currentMonth)?' · current month is incomplete':'')+(liveLoaded?'. Source: Google Sheets.':'. Source: saved historical exports; coverage may be stale.');
- const headers=src==='Shopify'?['Period','Net sales','Reported volume']:['Period','Spend','Conversions','Cost / conversion','Attributed value','ROAS','CTR'];
- const cols=src==='Shopify'?['value','volume']:['spend','volume','cpa','value','roas','ctr'];
+ const headers=src==='Shopify'?['Period','Net sales']:['Period','Spend','Conversions','Cost / conversion','Attributed value','ROAS','CTR'];
+ const cols=src==='Shopify'?['value']:['spend','volume','cpa','value','roas','ctr'];
  $('table').innerHTML='<thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+data.slice().reverse().map(r=>'<tr><td>'+r.date+(period==='month'&&r.date===currentMonth?' (MTD)':'')+'</td>'+cols.map(c=>'<td>'+(src==='Shopify'&&c==='volume'&&!liveLoaded&&r.date>='2026-10'?'—':label(value(r,c),c))+'</td>').join('')+'</tr>').join('')+'</tbody>';
 }
 $('source').addEventListener('change',()=>{refreshSKU();render()});
@@ -161,7 +161,7 @@ function dimensionRows(keep=true){
  const key=metric,formatted=records.map(x=>({...x,[key]:x[key]??0}));// Segment comparison stays separate from the weekly / monthly graph
  $('demoCards').innerHTML='<div style="grid-column:1/-1">'+(records.map(x=>'<div style="display:flex;gap:15px;justify-content:space-between;border-bottom:1px solid #ebddce;padding:9px 0"><b>'+escLayer(x.name)+'</b><span>'+escLayer(x[key]===null?'—':key==='roas'?fmt(x[key],2)+'x':key==='purchases'?number(x[key]):dollars(x[key]))+'</span></div>').join('')||'No populated segments')+'</div>';
 }
-function setupDemographic(){const campaigns=[...new Set([...L.age,...L.gender].map(r=>r['Campaign name']).filter(Boolean))].sort();selectOptions('demoCampaign',['all',...campaigns]);['demoDimension','demoPeriod','demoMetric','demoCampaign','demoSegment'].forEach(id=>$(id).addEventListener('change',dimensionRows));$('demoDate').addEventListener('change',dimensionRows);dimensionRows()}
+function setupDemographic(){const campaigns=[...new Set([...L.age,...L.gender].map(r=>r['Campaign name']).filter(Boolean))].sort();selectOptions('demoCampaign',['all',...campaigns],liveLoaded);['demoDimension','demoPeriod','demoMetric','demoCampaign','demoSegment'].forEach(id=>$(id).addEventListener('change',dimensionRows));$('demoDate').addEventListener('change',dimensionRows);dimensionRows()}
 function lifeRollup(){
  const type=$('lifeType').value,period=$('lifePeriod').value,key=$('lifeMetric').value;
  let m=new Map(),byName=new Map();
@@ -170,8 +170,8 @@ function lifeRollup(){
  const data=[...m].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,v])=>({...v,name}));
  graph('lifeChart',data.map(r=>({...r,date:r.name,volume:r.orders})),key==='orders'?'volume':key);
  const total=data.reduce((a,b)=>a+b[key],0);$('lifeKpis').innerHTML='<div class="kpi"><span>'+escLayer($('lifeMetric').selectedOptions[0].text)+'</span><b>'+(key==='value'?dollars(total):number(total))+'</b></div>';
- const top=[...byName].map(([name,v])=>({...v,name})).sort((a,b)=>b.value-a.value).slice(0,12);
- makeTable('lifeTable',[['Campaign / flow','name'],['Attributed revenue','value',dollars],['Orders','orders',number],['Recipients / delivered','delivered',number],['Unique clicks','clicks',number]],top);
+ const top=[...byName].map(([name,v])=>({...v,name})).sort((a,b)=>b.value-a.value);$('lifeTableHeading').textContent=(type==='campaign'?'Manual campaigns':'Automated flows')+' ranked by attributed revenue ('+top.length+')';
+ makeTable('lifeTable',[['Campaign / flow','name'],['Attributed revenue','value',dollars],['Orders','orders',number],[type==='campaign'?'Recipients':'Delivered','delivered',number],['Unique clicks','clicks',number]],top);
 }
 function merge(map,k,v){if(!map.has(k))map.set(k,{value:0,orders:0,delivered:0,clicks:0});let x=map.get(k);for(const a of Object.keys(v))x[a]=(x[a]||0)+Number(v[a]||0)}
 function subscribersView(){const period=$('subscriberPeriod').value,metric=$('subscriberMetric').value,m=new Map(),daily=new Map();for(const r of L.subscribers){let date=String(r['Start Date']).slice(0,10);daily.set(date,r)}
@@ -287,7 +287,7 @@ async function refreshFromGoogleSheets(){
   if(j.layers){
    campaignDailyRecords=Array.isArray(j.layers.campaignsDaily)?j.layers.campaignsDaily:[];metaFunnelRows=buildMetaFunnel(campaignDailyRecords);campaignLayerLive=metaFunnelRows.length>0;renderCampaignDaily(!firstLive);
    ['age','gender','campaign','funnel','subscribers','flow'].forEach(k=>{if(Array.isArray(j.layers[k]))L[k]=j.layers[k]});
-   if(Array.isArray(j.layers.referrers) && j.layers.referrers.length){
+   if(Array.isArray(j.layers.referrers)){
      referrerFunnelRows=j.layers.referrers.map(r=>({period:r.period,date:r.date,channel:r.channel==='Facebook/Instagram'?'M':'O',sessions:Number(r.sessions)||0,cart:Number(r.cart)||0,checkout:Number(r.checkout)||0,completed:Number(r.completed)||0}));
    }
    selectOptions('demoCampaign',['all',...[...new Set([...L.age,...L.gender].map(x=>x['Campaign name']).filter(Boolean))].sort()]);
